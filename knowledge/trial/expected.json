@@ -1,4 +1,5 @@
 {
+  "group_chain": ["coherent_r","multivariate_b","group_deviation","check_measurements"],
   "basis": {
     "topology": ["K02", "K03", "K04"],
     "components": ["K08"],

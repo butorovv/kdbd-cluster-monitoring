@@ -16,19 +16,25 @@ def load(name):
     return json.loads((HERE / name).read_text(encoding="utf-8"))
 
 
+def conflict_set(rules, facts):
+    matches = []
+    for rule in sorted(rules, key=lambda rule: (-rule["priority"], rule["id"])):
+        for alternative in rule.get("when_any", ({},)):
+            conditions = (*rule["when"].items(), *alternative.items())
+            checks = [
+                {"fact": key, "expected": expectation, "actual": facts.get(key),
+                 "passed": key in facts and facts[key] == expectation}
+                for key, expectation in conditions
+            ]
+            if all(check["passed"] for check in checks):
+                matches.append((rule, checks))
+                break
+    return matches
+
+
 def resolve(rules, question, facts):
     applicable = [rule for rule in rules if "*" in rule["questions"] or question in rule["questions"]]
-    evaluated = []
-    for rule in sorted(applicable, key=lambda rule: (-rule["priority"], rule["id"])):
-        checks = [
-            {"fact": key, "expected": expectation, "actual": facts.get(key),
-             "passed": facts.get(key) == expectation}
-            for key, expectation in rule["when"].items()
-        ]
-        evaluated.append((rule, checks))
-    matches = [
-        (rule, checks) for rule, checks in evaluated if all(check["passed"] for check in checks)
-    ]
+    matches = conflict_set(applicable, facts)
     winner, checks = matches[0]
     suppressed = [
         {"rule_id": rule["id"], "priority": rule["priority"],
@@ -36,6 +42,35 @@ def resolve(rules, question, facts):
         for rule, _ in matches[1:]
     ]
     return winner, checks, suppressed
+
+
+def forward_chain(rules, facts):
+    """Saturate monotonic working memory with one producer per conclusion."""
+    memory = dict(facts)
+    trace = []
+    while True:
+        matches = conflict_set(
+            (rule for rule in rules if rule["derive"] not in memory), memory
+        )
+        if not matches:
+            return memory, trace
+        winner, conditions = matches[0]
+        conclusion = winner["derive"]
+        memory[conclusion] = winner["value"]
+        trace.append({
+            "rule_id": winner["id"], "priority": winner["priority"],
+            "conditions": conditions,
+            "conflict_set": [rule["id"] for rule, _ in matches],
+            "suppressed": [rule["id"] for rule, _ in matches[1:]
+                           if rule["derive"] == conclusion],
+            "conclusion": {conclusion: winner["value"]},
+            "knowledge_ids": winner["knowledge"],
+        })
+
+
+def catalog():
+    with (HERE.parent / "knowledge.csv").open(encoding="utf-8-sig", newline="") as stream:
+        return {row["id"]: row for row in csv.DictReader(stream)}
 
 
 def context(data, question, policy):
@@ -92,8 +127,7 @@ def context(data, question, policy):
 def evaluate(data, questions, timestamp, demo=False, hostname=None):
     rules = load("rules.json")
     policy = load("policy.json")["demo"] if demo else None
-    with (HERE.parent / "knowledge.csv").open(encoding="utf-8-sig", newline="") as stream:
-        entries = {row["id"]: row for row in csv.DictReader(stream)}
+    entries = catalog()
     concepts = load("concepts.json")["concepts"]
     answers = []
     for question in questions:

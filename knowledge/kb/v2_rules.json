@@ -1,0 +1,18 @@
+[
+  {"id":"R-V2-R","priority":90,"when":{"r":"positive"},"derive":"r_deviation","value":"coherent_r","knowledge":["V01"],"message":"Согласованное однонаправленное отклонение нескольких узлов на одном канале."},
+  {"id":"R-V2-B","priority":90,"when":{"b":"positive"},"derive":"b_deviation","value":"multivariate_b","knowledge":["V02"],"message":"Многомерное отклонение группового вектора от опорного профиля."},
+  {"id":"R-V2-I2","priority":90,"when":{"i2":"positive"},"derive":"i2_deviation","value":"local_i2","knowledge":["V03"],"message":"Локальные решения IF/B1 дали групповое свидетельство I2."},
+  {"id":"R-V2-RB","priority":80,"when":{"r_deviation":"coherent_r","b_deviation":"multivariate_b","vote":"positive"},"derive":"rb","value":true,"knowledge":["V01","V02","V06","V13"],"message":"Согласованная групповая аномалия по R и B."},
+  {"id":"R-V2-RI2","priority":80,"when":{"r_deviation":"coherent_r","i2_deviation":"local_i2","vote":"positive"},"derive":"ri2","value":true,"knowledge":["V01","V03","V06","V13"],"message":"Отклонение по каналу R сопровождается локальными свидетельствами I2."},
+  {"id":"R-V2-BI2","priority":80,"when":{"b_deviation":"multivariate_b","i2_deviation":"local_i2","vote":"positive"},"derive":"bi2","value":true,"knowledge":["V02","V03","V06","V13"],"message":"Отклонение группового вектора B сопровождается локальными свидетельствами I2."},
+  {"id":"R-V2-INCOMPLETE","priority":85,"when":{"raw_incomplete":true},"derive":"raw_coverage","value":"На текущем такте есть Unknown. Сверьте пропуски, пригодность группового профиля и доступность локальных решений по указанным причинам.","knowledge":["V03","V04","V14"]},
+  {"id":"R-V2-UNKNOWN","priority":80,"when":{"vote":"unknown"},"derive":"assessment","value":"Итоговое решение Unknown. Данных для ответа о наличии аномалии недостаточно.","knowledge":["V04","V06"]},
+  {"id":"R-V2-NEGATIVE","priority":80,"when":{"vote":"negative"},"derive":"assessment","value":"Итоговое решение Negative. Детектор не зафиксировал групповую аномалию на этом такте.","knowledge":["V04","V06"]},
+  {"id":"R-V2-LOCALIZE","priority":70,"when":{"r_witness_available":true},"derive":"localization","value":"r_witness","knowledge":["V01","V08","V13"],"message":"Канал, направление и узлы локализованы по исходному свидетельству R.","when_any":[{"rb":true},{"ri2":true}]},
+  {"id":"R-V2-CHECK-MEASUREMENTS","priority":60,"when":{"localization":"r_witness"},"derive":"action","value":"Сверьте измерения указанных узлов по каналу R на такте свидетельства.","knowledge":["V08","V15"]},
+  {"id":"R-V2-CARRY","priority":75,"when":{"vote":"positive","has_past_witness":true},"derive":"temporal_carry","value":"В голосовании есть свидетельство с предыдущего такта. Сверьте witness_time и δ.","knowledge":["V05","V07"]},
+  {"id":"R-V2-DURATION","priority":90,"when":{"has_event":true},"derive":"duration_known","value":true,"knowledge":["V09","V10"]},
+  {"id":"R-V2-SINGLE","priority":80,"when":{"duration_known":true,"single_tick":true},"derive":"tick_class","value":"one_tick","knowledge":["V09"]},
+  {"id":"R-V2-MULTI","priority":80,"when":{"duration_known":true,"single_tick":false},"derive":"tick_class","value":"multiple_ticks","knowledge":["V09"]},
+  {"id":"R-V2-OVERLAP","priority":70,"when":{"intervals_overlap":true},"derive":"simultaneous","value":"Положительные интервалы групп пересекаются. Сопоставьте телеметрию обеих групп в общем интервале. Причина требует отдельной проверки.","knowledge":["V11","V12"]}
+]

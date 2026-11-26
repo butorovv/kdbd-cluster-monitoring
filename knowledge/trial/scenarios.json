@@ -1,4 +1,5 @@
 {
+  "group_case": {"r":"positive","b":"positive","vote":"positive","r_witness":true},
   "knowledge": {
     "node_membership": "K02",
     "root_without_parent": "K03",

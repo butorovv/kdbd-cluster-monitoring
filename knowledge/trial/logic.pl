@@ -53,6 +53,12 @@ scenario_result(Data, Scenario, ID-Result) :-
     ID = Scenario.id,
     diagnose(Data, Scenario, 0, Result).
 
+coherent_r(Case) :- Case.r == positive.
+multivariate_b(Case) :- Case.b == positive.
+group_deviation(Case) :-
+    coherent_r(Case), multivariate_b(Case), Case.vote == positive.
+check_measurements(Case) :- group_deviation(Case), Case.r_witness == true.
+
 run(Data, Result) :-
     group_path(Data.node_group, Data.groups, Groups),
     append(Groups, [Data.node], Topology),
@@ -75,5 +81,8 @@ run(Data, Result) :-
     ComponentsBasis = [K.component_kinds],
     TelemetryBasis = [K.gpu_temperature, K.source_registration, K.sample_uniqueness],
     Basis = _{topology:TopologyBasis, components:ComponentsBasis, telemetry:TelemetryBasis},
+    Case = Data.group_case,
+    findall(Step, (member(Step, [coherent_r, multivariate_b, group_deviation, check_measurements]),
+                   call(Step, Case)), Chain),
     Result = _{basis:Basis, topology:Topology, components: _{cpu:CPU, gpu:GPU, psu:PSU},
-               missing_gpu5: Missing, diagnoses: Diagnoses}.
+               missing_gpu5: Missing, diagnoses: Diagnoses, group_chain: Chain}.

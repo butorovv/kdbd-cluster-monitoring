@@ -61,7 +61,24 @@ def run(data):
         "components": {kind: counts[kind] for kind in KINDS},
         "missing_gpu5": diagnose(data, scenarios["stock"], 5),
         "diagnoses": {key: diagnose(data, scenario, 0) for key, scenario in scenarios.items()},
+        "group_chain": group_chain(data["group_case"]),
     }
+
+
+def group_chain(case):
+    rules = (
+        ({"r": "positive"}, "coherent_r"),
+        ({"b": "positive"}, "multivariate_b"),
+        ({"coherent_r": True, "multivariate_b": True, "vote": "positive"}, "group_deviation"),
+        ({"group_deviation": True, "r_witness": True}, "check_measurements"),
+    )
+    facts = dict(case)
+    trace = []
+    for conditions, conclusion in rules:
+        if all(facts.get(key) == value for key, value in conditions.items()):
+            facts[conclusion] = True
+            trace.append(conclusion)
+    return trace
 
 
 if __name__ == "__main__":

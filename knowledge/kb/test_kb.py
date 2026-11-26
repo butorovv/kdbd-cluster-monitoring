@@ -76,7 +76,8 @@ class RulesTest(unittest.TestCase):
             ids = [row["id"] for row in csv.DictReader(stream)]
         concepts = load("concepts.json")["concepts"]
         concept_ids = {identifier for concept in concepts for identifier in concept["knowledge_ids"]}
-        rule_ids = {identifier for rule in load("rules.json") for identifier in rule["knowledge"]}
+        rules = load("rules.json") + load("v2_rules.json")
+        rule_ids = {identifier for rule in rules for identifier in rule["knowledge"]}
         self.assertEqual(len(ids), len(set(ids)))
         self.assertGreaterEqual(sum(identifier.startswith("K") for identifier in ids), 30)
         self.assertEqual(concept_ids | rule_ids, set(ids))

@@ -11,10 +11,10 @@ HERE = Path(__file__).resolve().parent
 
 
 def check(name, command, expected):
-    result = subprocess.run(command, cwd=HERE, check=True, capture_output=True, text=True)
+    result = subprocess.run(command, cwd=HERE, check=True, capture_output=True, encoding="utf-8")
     if json.loads(result.stdout) != expected:
         raise SystemExit(f"{name}: результат отличается от expected.json\n{result.stdout}")
-    print(f"{name}: 6 ожидаемых ответов подтверждены")
+    print(f"{name}: 6 исходных результатов и цепочка группового вывода подтверждены")
 
 
 def main():
