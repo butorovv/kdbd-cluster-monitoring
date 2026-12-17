@@ -3,6 +3,8 @@
 Курс кафедры ИУ-1 МГТУ им. Н.Э. Баумана, 3 курс, осень 2026. Один репозиторий на весь семестр:
 стек в `docker-compose.yml` растёт по ходу курса, задания добавляются папками `seminarNN/`.
 
+Актуальная интеграция базы знаний Summit с Go и Qt находится в [ветке `feature/expert-knowledge` репозитория V2](https://github.com/butorovv/cluster-anomaly-detection-v2/tree/feature/expert-knowledge).
+
 ## Быстрый старт
 
 Нужны Docker (Desktop или Engine + Compose) и Git.
